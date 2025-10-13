@@ -1,0 +1,26 @@
+### Check Driver Subscription Status
+POST {{supabase_url}}/functions/v1/enforce-driver-sub
+Content-Type: application/json
+Authorization: Bearer {{anon_key}}
+
+{
+  "driver_id": "123e4567-e89b-12d3-a456-426614174000"
+}
+
+### Check Driver Subscription - Active Subscription
+POST {{supabase_url}}/functions/v1/enforce-driver-sub
+Content-Type: application/json
+Authorization: Bearer {{anon_key}}
+
+{
+  "driver_id": "123e4567-e89b-12d3-a456-426614174001"
+}
+
+### Check Driver Subscription - Expired Subscription
+POST {{supabase_url}}/functions/v1/enforce-driver-sub
+Content-Type: application/json
+Authorization: Bearer {{anon_key}}
+
+{
+  "driver_id": "123e4567-e89b-12d3-a456-426614174002"
+}

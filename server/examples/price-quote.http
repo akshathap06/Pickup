@@ -1,0 +1,47 @@
+### Price Quote Edge Function Test
+POST {{supabase_url}}/functions/v1/price-quote
+Content-Type: application/json
+Authorization: Bearer {{anon_key}}
+
+{
+  "origin": {
+    "lat": 37.7749,
+    "lng": -122.4194
+  },
+  "destination": {
+    "lat": 37.7849,
+    "lng": -122.4094
+  }
+}
+
+### Price Quote Edge Function Test - Short Distance
+POST {{supabase_url}}/functions/v1/price-quote
+Content-Type: application/json
+Authorization: Bearer {{anon_key}}
+
+{
+  "origin": {
+    "lat": 37.7749,
+    "lng": -122.4194
+  },
+  "destination": {
+    "lat": 37.7759,
+    "lng": -122.4184
+  }
+}
+
+### Price Quote Edge Function Test - Long Distance
+POST {{supabase_url}}/functions/v1/price-quote
+Content-Type: application/json
+Authorization: Bearer {{anon_key}}
+
+{
+  "origin": {
+    "lat": 37.7749,
+    "lng": -122.4194
+  },
+  "destination": {
+    "lat": 37.8049,
+    "lng": -122.3894
+  }
+}
