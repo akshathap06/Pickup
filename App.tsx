@@ -103,7 +103,6 @@ const AppStack = () => (
     />
     <Stack.Screen 
       name="DriverOnboarding" 
-      component={DriverOnboarding}
       options={{
         headerShown: true,
         headerTitle: 'Driver Setup',
@@ -111,7 +110,11 @@ const AppStack = () => (
         headerTintColor: '#ffffff',
         headerTitleStyle: { color: '#ffffff' },
       }}
-    />
+    >
+      {(props) => (
+        <DriverOnboarding {...props} onComplete={() => props.navigation.goBack()} />
+      )}
+    </Stack.Screen>
     <Stack.Screen 
       name="Subscription" 
       component={SubscriptionScreen}
@@ -125,7 +128,6 @@ const AppStack = () => (
     />
     <Stack.Screen 
       name="DriverSelection" 
-      component={DriverSelection}
       options={{
         headerShown: true,
         headerTitle: 'Choose Driver',
@@ -133,7 +135,9 @@ const AppStack = () => (
         headerTintColor: '#ffffff',
         headerTitleStyle: { color: '#ffffff' },
       }}
-    />
+    >
+      {(props) => <DriverSelection {...(props as any)} />}
+    </Stack.Screen>
   </Stack.Navigator>
 );
 

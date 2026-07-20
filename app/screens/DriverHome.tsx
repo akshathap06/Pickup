@@ -185,7 +185,7 @@ export const DriverHome: React.FC<DriverHomeProps> = ({ navigation }) => {
 
       <View style={styles.mapContainer}>
         <Map
-          center={driverLocation}
+          center={driverLocation ?? undefined}
           markers={driverLocation ? [{
             id: 'driver',
             coordinate: driverLocation,

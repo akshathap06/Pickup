@@ -1,341 +1,106 @@
-# pickUp - Uber-style Ride Sharing App
+# PICKUP Mobile Prototype
 
-A complete Expo React Native iOS app with Supabase backend, featuring rider and driver functionality, subscription-based driver access, and real-time ride tracking.
+An Expo and React Native prototype for exploring rider/driver workflows, Supabase-backed ride state, server-side price quotes, and subscription-gated driver access.
 
-## 🚀 Features
+> This repository is a mobile prototype. It is separate from the newer Node.js, Socket.io, Redis, PostgreSQL, and OSRM architecture described on the author's résumé.
 
-- **Dual Mode**: Switch between rider and driver roles
-- **Real-time Updates**: Live ride status updates using Supabase Realtime
-- **Subscription System**: Monthly driver subscriptions via RevenueCat
-- **Price Estimation**: Dynamic pricing based on distance and duration
-- **Location Services**: GPS tracking and route optimization
-- **Modern UI**: Black/white theme with clean, minimal design
-- **Edge Functions**: Serverless backend for pricing and subscription management
+## Problem
 
-## 📱 Screenshots
+Ride-sharing products must coordinate identity, location, pricing, ride state, driver access, and two different user experiences. This codebase explores those boundaries in a mobile-first application without presenting the prototype as a production dispatch system.
 
-_Screenshots will be added here showing the app's interface_
+## Implemented capabilities
 
-## 🛠 Tech Stack
+- Email authentication and profile roles through Supabase.
+- Rider and driver navigation flows.
+- Ride creation and status updates backed by PostgreSQL/Supabase.
+- Supabase Realtime subscriptions for ride changes.
+- Edge functions for price quotes, driver-subscription checks, and RevenueCat webhooks.
+- Foreground/background location permission and update helpers.
+- Schema and row-level security policies in `server/schema.sql`.
 
-### Frontend
+## Prototype boundaries
 
-- **Expo SDK 51+** - React Native framework
-- **TypeScript** - Type safety and better development experience
-- **React Navigation** - Native stack navigation
-- **NativeWind** - Tailwind CSS for React Native
-- **React Native Maps** - Map integration
-- **RevenueCat** - In-app subscription management
-- **MMKV** - Local storage for app state
+- Driver selection currently uses mock driver records.
+- The map picker intentionally renders a placeholder in Expo Go.
+- Vehicle persistence and document upload are marked TODO in the app.
+- Subscription UI and edge-function scaffolding exist, but end-to-end store purchase verification requires external RevenueCat and Apple configuration.
+- No production dispatch, payment capture, safety, support, or regulatory workflow is claimed.
 
-### Backend
+## Architecture
 
-- **Supabase** - Authentication, database, realtime, storage
-- **PostgreSQL** - Database with Row Level Security
-- **Edge Functions** - Serverless TypeScript functions
-- **Mapbox** - Route calculation and geocoding
-
-### Services
-
-- **RevenueCat** - Subscription management and Apple IAP
-- **Mapbox** - Maps and directions API
-- **Expo Notifications** - Push notifications
-
-## 📋 Prerequisites
-
-- Node.js 18+
-- iOS Simulator or physical iOS device
-- Supabase account
-- Mapbox account
-- RevenueCat account
-- Apple Developer account (for production)
-
-## 🚀 Quick Start
-
-### 1. Clone and Setup
-
-```bash
-git clone <repository-url>
-cd PickUp
-chmod +x scripts/setup.sh
-./scripts/setup.sh
+```mermaid
+flowchart LR
+    APP[Expo / React Native] --> AUTH[Supabase Auth]
+    APP --> DB[(PostgreSQL + RLS)]
+    DB --> RT[Supabase Realtime]
+    APP --> FN[Edge Functions]
+    FN --> MAP[Mapbox directions]
+    FN --> RC[RevenueCat webhook]
 ```
 
-### 2. Environment Configuration
+## Stack
 
-Copy the environment template and fill in your API keys:
+TypeScript, React Native, Expo SDK 51, React Navigation, Supabase, PostgreSQL, Deno edge functions, RevenueCat, and Mapbox.
+
+## Setup
 
 ```bash
+git clone https://github.com/akshathap06/Pickup.git
+cd Pickup
+npm ci
 cp env.example .env
+npm start
 ```
 
-Update `.env` with your actual values:
+Configure the public client identifiers in `.env`, apply `server/schema.sql` in a development Supabase project, and deploy the functions from `server/edge-functions/` when testing backend integrations. Never use production credentials in a shared demo environment.
 
-```env
-# Supabase Configuration
-EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-
-# Mapbox Configuration
-EXPO_PUBLIC_MAPBOX_TOKEN=your_mapbox_access_token
-
-# RevenueCat Configuration
-EXPO_PUBLIC_RC_API_KEY=your_revenuecat_api_key
-
-# Stripe Configuration (Optional)
-EXPO_PUBLIC_STRIPE_PUBKEY=your_stripe_publishable_key
-```
-
-### 3. Configure app.json
-
-Update the bundle identifier in `app.json`:
-
-```json
-{
-  "expo": {
-    "ios": {
-      "bundleIdentifier": "com.yourcompany.pickup"
-    }
-  }
-}
-```
-
-### 4. Database Setup
-
-1. Create a new Supabase project
-2. Run the SQL schema from `server/schema.sql` in your Supabase SQL editor
-3. Enable Row Level Security on all tables
-4. Set up the triggers and functions
-
-### 5. Deploy Edge Functions
+## Verification
 
 ```bash
-# Install Supabase CLI
-npm install -g supabase
-
-# Login to Supabase
-supabase login
-
-# Link your project
-supabase link --project-ref your-project-ref
-
-# Deploy functions
-supabase functions deploy price-quote
-supabase functions deploy enforce-driver-sub
-supabase functions deploy webhook-revenuecat
+npm ci
+npx tsc --noEmit
 ```
 
-### 6. Start Development
+The edge functions run under Deno and are excluded from the Expo TypeScript check. They should be validated separately with the request examples in `server/examples/` and a dedicated non-production Supabase project.
 
-```bash
-expo start
+## Repository structure
+
+```text
+app/components/       Shared mobile UI
+app/screens/          Rider, driver, profile, and onboarding flows
+app/state/            Authentication and ride state
+app/lib/              Supabase, location, and pricing clients
+server/edge-functions Deno functions
+server/examples/      Manual HTTP requests
+server/schema.sql     Database schema and RLS policies
 ```
 
-Press `i` to open iOS simulator.
+## Engineering decisions
 
-## 🗄 Database Schema
+- Supabase combines identity, persistence, and realtime delivery for rapid prototyping, at the cost of tighter platform coupling.
+- Pricing runs server-side so clients do not control fare calculations.
+- Row-level security is the primary authorization boundary and must be tested against every role before deployment.
+- Mobile and Deno code use separate type-checking environments.
 
-The app uses the following main tables:
+## Screenshots
 
-- **profiles** - User profiles with role management
-- **vehicles** - Driver vehicle information
-- **driver_docs** - Document verification
-- **rides** - Ride requests and tracking
-- **ratings** - User feedback system
-- **driver_subscriptions** - Subscription status
+Recommended captures:
 
-See `server/schema.sql` for the complete schema with RLS policies.
+1. `docs/images/rider-request.png` - pickup/destination and quote workflow.
+2. `docs/images/driver-dashboard.png` - driver availability and ride requests.
+3. `docs/images/ride-status.png` - ride detail and lifecycle state.
 
-## 🔧 Edge Functions
+Place the first image after "Implemented capabilities" and the remaining two in this section. Use synthetic accounts and locations.
 
-### Price Quote (`price-quote`)
+## Future work
 
-- Calculates ride pricing based on distance and duration
-- Uses Mapbox Directions API for route calculation
-- Returns estimated price in cents
+- Replace mock driver selection with an authenticated availability query.
+- Restore a tested native map implementation.
+- Complete vehicle/document persistence and verification.
+- Add unit tests for pricing and ride-state transitions.
+- Add local Supabase integration tests and CI for Deno functions.
 
-**Usage:**
+## License
 
-```bash
-curl -X POST https://your-project.supabase.co/functions/v1/price-quote \
-  -H "Authorization: Bearer your-anon-key" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "origin": {"lat": 37.7749, "lng": -122.4194},
-    "destination": {"lat": 37.7849, "lng": -122.4094}
-  }'
-```
+No license has been selected. All rights remain with the repository owner until one is added.
 
-### Driver Subscription Check (`enforce-driver-sub`)
-
-- Verifies driver subscription status
-- Returns active status and renewal date
-
-### RevenueCat Webhook (`webhook-revenuecat`)
-
-- Handles subscription events from RevenueCat
-- Updates driver subscription status in database
-
-## 💳 RevenueCat Setup
-
-1. Create a RevenueCat account
-2. Set up your iOS app
-3. Create a product: `driver_pro_monthly` ($9.99/month)
-4. Create an entitlement: `driver_pro`
-5. Configure webhook URL: `https://your-project.supabase.co/functions/v1/webhook-revenuecat`
-6. Set webhook secret in environment variables
-
-## 🗺 Mapbox Setup
-
-1. Create a Mapbox account
-2. Generate an access token with appropriate permissions
-3. Add the token to your `.env` file
-4. Configure the token in your Mapbox project settings
-
-## 📱 iOS Configuration
-
-The app requires the following iOS permissions:
-
-- **Location (When In Use)** - For ride requests and tracking
-- **Location (Always)** - For driver background tracking
-- **Background Location** - For driver location updates
-
-These are configured in `app.json` and will prompt the user when needed.
-
-## 🚀 Deployment
-
-### Development Build
-
-```bash
-expo build:ios
-```
-
-### Production Build with EAS
-
-```bash
-# Install EAS CLI
-npm install -g eas-cli
-
-# Configure EAS
-eas build:configure
-
-# Build for production
-eas build --platform ios
-```
-
-## 🔒 Security
-
-- Row Level Security (RLS) enabled on all database tables
-- API keys stored securely in environment variables
-- User authentication handled by Supabase Auth
-- Driver subscription verification before going online
-
-## 🧪 Testing
-
-### Edge Functions
-
-Use the HTTP files in `server/examples/` to test your edge functions:
-
-- `price-quote.http` - Test pricing calculations
-- `enforce-driver-sub.http` - Test subscription checks
-- `webhook-revenuecat.http` - Test webhook handling
-
-### App Testing
-
-1. Create test accounts with different roles
-2. Test ride flow from request to completion
-3. Verify subscription enforcement for drivers
-4. Test real-time updates between rider and driver
-
-## 📈 Pricing Model
-
-- **Base Fare**: $2.00 (200 cents)
-- **Per Kilometer**: $1.25 (125 cents/km)
-- **Per Minute**: $0.25 (25 cents/min)
-
-Example: 5km, 15min ride = $2.00 + $6.25 + $3.75 = $12.00
-
-## 🔄 Real-time Features
-
-- New ride requests appear instantly for drivers
-- Ride status updates in real-time
-- Driver location tracking (future enhancement)
-- Push notifications for ride events
-
-## 📝 API Documentation
-
-### Supabase Client
-
-```typescript
-import { supabase } from "./app/lib/supabase";
-
-// Create a ride
-const { data, error } = await supabase.from("rides").insert({
-  rider_id: user.id,
-  origin: { lat: 37.7749, lng: -122.4194, address: "San Francisco" },
-  destination: { lat: 37.7849, lng: -122.4094, address: "Oakland" },
-  // ... other fields
-});
-```
-
-### Edge Functions
-
-```typescript
-// Get price quote
-const response = await fetch(`${SUPABASE_URL}/functions/v1/price-quote`, {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${ANON_KEY}`,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({ origin, destination }),
-});
-```
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-1. **Metro bundler issues**: Clear cache with `expo start -c`
-2. **iOS simulator not opening**: Try `expo start --ios`
-3. **Location permissions**: Check iOS simulator settings
-4. **Supabase connection**: Verify environment variables
-
-### Debug Mode
-
-Enable debug logging by setting environment variables:
-
-```env
-EXPO_PUBLIC_DEBUG=true
-```
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## 📞 Support
-
-For support, please open an issue in the GitHub repository or contact the development team.
-
-## 🔮 Future Enhancements
-
-- [ ] Real-time driver location tracking
-- [ ] Push notifications for ride events
-- [ ] Payment integration with Stripe
-- [ ] Driver earnings dashboard
-- [ ] Ride history and analytics
-- [ ] Multi-language support
-- [ ] Dark mode preferences
-- [ ] Accessibility improvements
-
----
-
-Built with ❤️ using Expo, React Native, and Supabase.

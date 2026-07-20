@@ -4,11 +4,14 @@
     "strict": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
+    "module": "esnext",
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
   "include": [
-    "**/*.ts",
-    "**/*.tsx"
-  ]
+    "App.tsx",
+    "app/**/*.ts",
+    "app/**/*.tsx"
+  ],
+  "exclude": ["server"]
 }

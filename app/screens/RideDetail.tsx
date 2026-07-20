@@ -202,7 +202,7 @@ export const RideDetail: React.FC = () => {
       <View style={styles.rideCardContainer}>
         <RideCard
           ride={ride}
-          userRole={profile?.role || 'rider'}
+          userRole={profile?.role === 'driver' ? 'driver' : 'rider'}
           showActions={false}
         />
       </View>
