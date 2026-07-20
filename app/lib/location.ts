@@ -47,14 +47,12 @@ export const getCurrentLocation = async (): Promise<LocationCoords | null> => {
 
     const location = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
-      maximumAge: 10000, // Accept location up to 10 seconds old
-      timeout: 15000, // 15 second timeout
     });
 
     const coords = {
       latitude: location.coords.latitude,
       longitude: location.coords.longitude,
-      accuracy: location.coords.accuracy,
+      accuracy: location.coords.accuracy ?? undefined,
       timestamp: location.timestamp,
     };
 
@@ -85,7 +83,7 @@ export const watchLocation = async (
         callback({
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
-          accuracy: location.coords.accuracy,
+          accuracy: location.coords.accuracy ?? undefined,
           timestamp: location.timestamp,
         });
       }
@@ -142,7 +140,7 @@ export const startLocationTracking = (
           const locationData: LocationCoords = {
             latitude: location.coords.latitude,
             longitude: location.coords.longitude,
-            accuracy: location.coords.accuracy,
+            accuracy: location.coords.accuracy ?? undefined,
             timestamp: location.timestamp,
           };
 

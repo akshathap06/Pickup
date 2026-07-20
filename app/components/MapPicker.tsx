@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -24,7 +24,7 @@ export const MapPicker: React.FC<MapPickerProps> = ({
   onClose,
   title,
 }) => {
-  const [selectedLocation, setSelectedLocation] = useState<LocationCoords | null>(center);
+  const [selectedLocation, setSelectedLocation] = useState<LocationCoords | null>(center ?? null);
   
   // Temporarily disable MapView for Expo Go compatibility
   // const [mapRegion, setMapRegion] = useState<Region>({
@@ -44,13 +44,6 @@ export const MapPicker: React.FC<MapPickerProps> = ({
     
     setSelectedLocation(location);
     
-    // Move map to selected location
-    setMapRegion({
-      latitude,
-      longitude,
-      latitudeDelta: 0.01,
-      longitudeDelta: 0.01,
-    });
   };
 
   const handleCurrentLocation = async () => {
@@ -58,12 +51,6 @@ export const MapPicker: React.FC<MapPickerProps> = ({
       const location = await getCurrentLocation();
       if (location) {
         setSelectedLocation(location);
-        setMapRegion({
-          latitude: location.latitude,
-          longitude: location.longitude,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        });
       } else {
         Alert.alert('Error', 'Unable to get current location');
       }
