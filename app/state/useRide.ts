@@ -63,15 +63,12 @@ export const useRide = () => {
     setError(null);
 
     try {
-      const { data, error } = await supabase
-        .from('rides')
-        .update({
-          driver_id: driverId,
-          status: 'accepted',
-        })
-        .eq('id', rideId)
-        .select()
-        .single();
+      // Atomic server-side accept (see server/migrations/001_ride_lifecycle.sql):
+      // only one driver can claim a ride, even if several tap "Accept" at once.
+      // The driver is taken from the signed-in session, so driverId is not sent.
+      const { data, error } = await supabase.rpc('accept_ride', {
+        p_ride_id: rideId,
+      });
 
       if (error) {
         throw error;
